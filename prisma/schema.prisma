@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 알림 받을 기기 하나 = 한 줄. 브라우저가 만든 push endpoint로 구분하고, 이름·연락처는 두지 않음
+model PushSubscription {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  // 조건 (비면 전체). 값은 entities/notice 의 지역·종류 코드
+  regions   String[]
+  kinds     String[]
+  keywords  String[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("push_subscription")
+}
