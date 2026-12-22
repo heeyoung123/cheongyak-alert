@@ -18,6 +18,7 @@ export {
 export { noticeFilterQuery } from './model/notice.filter'
 export { rankRows } from './model/notice.ranks'
 export { formatSize } from './model/notice.size'
+export { districtsOf } from './model/notice.district'
 export { keyDates, reminderMessage, remindersOn, type ReminderSlot } from './model/notice.reminder'
 export { NoticeCard } from './ui/NoticeCard'
 export { digestCandidates, digestMessage, NEW_WINDOW_DAYS } from './model/notice.digest'
