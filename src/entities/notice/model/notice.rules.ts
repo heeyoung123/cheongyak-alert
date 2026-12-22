@@ -12,11 +12,18 @@ export const stageOf = (n: Notice, today: string): NoticeStage => {
   return start && today >= start ? 'open' : 'upcoming'
 }
 
+// 주소 단어의 앞부분으로 비교: '수원'은 '수원시'를 잡고, '서구'는 '달서구'를 잡지 않음
+const addressHas = (address: string, keyword: string) => {
+  const k = normalizeAddress(keyword)
+  return normalizeAddress(address)
+    .split(/\s+/)
+    .some((w) => w.startsWith(k))
+}
+
 export const matchesFilter = (n: Notice, f: NoticeFilter): boolean =>
   (f.regions.length === 0 || (n.region !== null && f.regions.includes(n.region))) &&
   (f.kinds.length === 0 || f.kinds.includes(n.kind)) &&
-  (f.keywords.length === 0 ||
-    f.keywords.some((k) => normalizeAddress(n.address).includes(normalizeAddress(k))))
+  (f.keywords.length === 0 || f.keywords.some((k) => addressHas(n.address, k)))
 
 /** 접수 중(마감 빠른 순) → 접수 예정(시작 빠른 순). 마감은 뺌. 같은 날짜는 id 순으로 고정 */
 export const activeSorted = (list: Notice[], today: string): Notice[] => {

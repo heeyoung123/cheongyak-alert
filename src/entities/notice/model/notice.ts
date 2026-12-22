@@ -68,7 +68,7 @@ export interface Notice {
 export interface NoticeFilter {
   regions: Region[] // 비면 전체
   kinds: NoticeKind[] // 비면 전체
-  keywords: string[] // 주소에 들어 있어야 하는 시군구 (비면 전체). 예: 수원, 화성
+  keywords: string[] // 시군구. 주소 단어 중 이것으로 시작하는 게 있어야 함 (비면 전체). 예: 수원, 화성
 }
 
 export type NoticeStage = 'upcoming' | 'open' | 'closed'
