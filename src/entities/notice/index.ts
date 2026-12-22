@@ -10,3 +10,4 @@ export {
 } from './model/notice.rules'
 export { noticeFilterQuery } from './model/notice.filter'
 export { NoticeCard } from './ui/NoticeCard'
+export { digestCandidates, digestMessage, NEW_WINDOW_DAYS } from './model/notice.digest'
