@@ -4,7 +4,8 @@ import {
   reserveReminders,
   type Subscriber,
 } from '@/entities/subscription/server'
-import { sendPush } from '@/shared/lib/server'
+import { errorFields, log, sendPush } from '@/shared/lib/server'
+import { perDevice } from './perDevice'
 
 /**
  * 관심 공고 중 date 에 일정이 있는 것을 기기마다 1건으로 알림.
@@ -17,7 +18,7 @@ export const sendReminders = async (
   slot: ReminderSlot,
 ) => {
   const counts = { sent: 0, skipped: 0, gone: 0, failed: 0 }
-  for (const { target, favorites } of subscribers) {
+  const failures = await perDevice(subscribers, async ({ target, favorites }) => {
     const items = remindersOn(
       notices.filter((n) => favorites.includes(n.id)),
       date,
@@ -33,11 +34,18 @@ export const sendReminders = async (
     const toSend = items.filter((i) => fresh.has(i.notice.id))
     if (toSend.length === 0) {
       counts.skipped++
-      continue
+      return
     }
     const result = await sendPush(target, reminderMessage(toSend, slot))
     counts[result]++
     if (result === 'gone') await deleteSubscriptionById(target.id)
-  }
+  })
+  for (const f of failures)
+    log.error('cron.reminder_failed', {
+      slot,
+      subscriptionId: f.subscriptionId,
+      ...errorFields(f.error),
+    })
+  counts.failed += failures.length
   return counts
 }
