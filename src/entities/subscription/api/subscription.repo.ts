@@ -57,3 +57,27 @@ export const deleteSubscription = async (endpoint: string): Promise<void> => {
 export const deleteSubscriptionById = async (id: string): Promise<void> => {
   await db().pushSubscription.deleteMany({ where: { id } })
 }
+
+/** 모든 구독. 단순화: 사용자 수십 명까지는 한 번에 읽음. 늘면 id 커서로 나눠 읽음 */
+export const listSubscribers = async (): Promise<Subscriber[]> =>
+  (await db().pushSubscription.findMany({ select: targetSelect, orderBy: { id: 'asc' } })).map(
+    toSubscriber,
+  )
+
+/**
+ * 보낼 공고를 먼저 기록하고, 이번에 새로 들어간 것만 돌려줌 (이미 보낸 건 건너뜀).
+ * 기록 후 발송이 실패하면 그 공고는 다시 보내지 않음: 알림은 잃어도 되지만 중복은 안 됨
+ */
+export const reserveDeliveries = async (
+  subscriptionId: string,
+  noticeIds: string[],
+): Promise<string[]> =>
+  noticeIds.length === 0
+    ? []
+    : (
+        await db().pushDelivery.createManyAndReturn({
+          data: noticeIds.map((noticeId) => ({ subscriptionId, noticeId })),
+          skipDuplicates: true,
+          select: { noticeId: true },
+        })
+      ).map((r) => r.noticeId)
