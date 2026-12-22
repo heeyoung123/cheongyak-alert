@@ -32,7 +32,7 @@ const fetchAll = async <T extends z.ZodType>(op: string, row: T, since: string) 
     }
     const body = parsed.data!
     rows.push(...body.data)
-    if (page * PER_PAGE >= body.totalCount) break
+    if (page * PER_PAGE >= body.matchCount) break
   }
   return rows
 }

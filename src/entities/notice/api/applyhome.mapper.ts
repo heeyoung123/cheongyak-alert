@@ -69,5 +69,7 @@ export const fromRemndr = (r: RemndrRow): Notice => ({
   ...base(r),
   kind: 'REMNDR',
   special: period(r.SPSPLY_RCEPT_BGNDE, r.SPSPLY_RCEPT_ENDDE),
-  general: period(r.GNRL_RCEPT_BGNDE, r.GNRL_RCEPT_ENDDE),
+  general:
+    period(r.SUBSCRPT_RCEPT_BGNDE, r.SUBSCRPT_RCEPT_ENDDE) ??
+    period(r.GNRL_RCEPT_BGNDE, r.GNRL_RCEPT_ENDDE),
 })

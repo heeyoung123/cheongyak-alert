@@ -78,8 +78,36 @@ test('무순위는 일반 접수 필드를 씀', () => {
   assert.equal(n.special, null)
 })
 
+test('무순위 실제 응답: 접수일은 SUBSCRPT_RCEPT_* 로 오고 GNRL_RCEPT_* 는 null', () => {
+  // 2026-12-22 운영 응답의 한 행에서 쓰는 필드만 옮김
+  const n = fromRemndr(
+    remndrRow.parse({
+      HOUSE_MANAGE_NO: '2026910330',
+      PBLANC_NO: '2026910330',
+      HOUSE_NM: '호반써밋 초량',
+      HOUSE_SECD_NM: '무순위',
+      SUBSCRPT_AREA_CODE_NM: '부산',
+      HSSPLY_ADRES: '부산광역시 동구 초량3동 659번지 일원',
+      TOT_SUPLY_HSHLDCO: 45,
+      RCRIT_PBLANC_DE: '2026-12-21',
+      SPSPLY_RCEPT_BGNDE: null,
+      SPSPLY_RCEPT_ENDDE: null,
+      GNRL_RCEPT_BGNDE: null,
+      GNRL_RCEPT_ENDDE: null,
+      SUBSCRPT_RCEPT_BGNDE: '2026-12-28',
+      SUBSCRPT_RCEPT_ENDDE: '2026-12-28',
+      PRZWNER_PRESNATN_DE: '2026-12-31',
+      PBLANC_URL:
+        'https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910330&pblancNo=2026910330',
+    }),
+  )
+  assert.deepEqual(n.general, { start: '2026-12-28', end: '2026-12-28' })
+  assert.equal(n.special, null)
+  assert.ok(n.url.includes('houseManageNo=2026910330'))
+})
+
 test('페이지 응답 모양이 다르면 검증에서 막힘', () => {
   assert.throws(() =>
-    pageOf(aptRow).parse({ data: [{ HOUSE_NM: 'x' }], totalCount: 1, page: 1, perPage: 1 }),
+    pageOf(aptRow).parse({ data: [{ HOUSE_NM: 'x' }], matchCount: 1, page: 1, perPage: 1 }),
   )
 })
