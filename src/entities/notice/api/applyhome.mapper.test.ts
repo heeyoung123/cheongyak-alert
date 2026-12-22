@@ -96,6 +96,17 @@ test('빈 값·YYYYMMDD 날짜·공급지역명 없음도 처리', () => {
   assert.equal(n.url, 'https://www.applyhome.co.kr')
 })
 
+test("'전남광주통합특별시' 주소: 공급지역명이 비면 광주 자치구는 광주, 나머지는 전남", () => {
+  const regionOf = (area: string | undefined, address: string) =>
+    fromApt(aptRow.parse({ ...aptRaw, SUBSCRPT_AREA_CODE_NM: area, HSSPLY_ADRES: address })).region
+  // 2026-12 운영 응답: 공급지역명 '광주'와 함께 옴
+  assert.equal(regionOf('광주', '전남광주통합특별시 북구 용두동 296-1 번지 일원'), '광주')
+  assert.equal(regionOf(undefined, '전남광주통합특별시 북구 용두동 1'), '광주')
+  assert.equal(regionOf(undefined, '전남광주통합특별시 광산구 수완동 1'), '광주')
+  assert.equal(regionOf(undefined, '전남광주통합특별시 순천시 조례동 1'), '전남')
+  assert.equal(regionOf(undefined, '전남광주통합특별시 무안군 삼향읍 1'), '전남')
+})
+
 test('무순위는 일반 접수 필드를 씀', () => {
   const n = fromRemndr(
     remndrRow.parse({
