@@ -11,6 +11,7 @@ import {
   type NoticeFilter,
 } from '@/entities/notice'
 import { FilterForm, useFilterHydrated, useFilterStore } from '@/features/notice-filter'
+import { PushCard } from '@/features/push-subscribe'
 import { addDays, todayKst } from '@/shared/lib'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -53,6 +54,8 @@ const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void })
           조건 바꾸기
         </Button>
       </Card>
+
+      <PushCard filter={filter} />
 
       {isPending && <p className="px-2 py-10 text-center text-muted">공고를 찾고 있어요</p>}
       {isError && (
