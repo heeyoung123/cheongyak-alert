@@ -9,3 +9,4 @@ export {
   stageOf,
 } from './model/notice.rules'
 export { noticeFilterQuery } from './model/notice.filter'
+export { NoticeCard } from './ui/NoticeCard'
