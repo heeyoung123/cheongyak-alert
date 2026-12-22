@@ -28,3 +28,10 @@ export const toFilterQuery = (f: NoticeFilter): Record<string, string> => ({
   kinds: f.kinds.join(','),
   keywords: f.keywords.join(','),
 })
+
+/** 본문(JSON)으로 받는 조건. 알림 구독에 함께 저장 */
+export const noticeFilterSchema = z.object({
+  regions: z.array(z.enum(REGIONS)).max(REGIONS.length),
+  kinds: z.array(z.enum(KIND_KEYS)).max(KIND_KEYS.length),
+  keywords: z.array(z.string().trim().min(1).max(20)).max(20),
+})
