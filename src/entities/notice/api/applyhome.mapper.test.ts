@@ -37,8 +37,35 @@ test('APT 행을 화면용 공고로 바꾸고, 쓰지 않는 필드는 내보�
     special: { start: '2026-12-29', end: '2026-12-29' },
     general: { start: '2026-12-30', end: '2026-12-31' },
     winnersOn: '2027-01-07',
+    ranks: [],
     url: 'https://example.com',
   })
+})
+
+test('APT 실제 응답: 순위별 접수일은 _RCPTDE/_ENDDE 로 옴', () => {
+  // 2026-12-22 운영 응답의 한 행에서 쓰는 필드만 옮김 (끝일 필드가 없으면 시작일과 같은 날)
+  const n = fromApt(
+    aptRow.parse({
+      HOUSE_MANAGE_NO: '2026000999',
+      PBLANC_NO: '2026000999',
+      HOUSE_NM: '장안 솔렌시아 아파트',
+      HOUSE_DTL_SECD_NM: '민영',
+      SUBSCRPT_AREA_CODE_NM: '서울',
+      HSSPLY_ADRES: '서울특별시 동대문구 장안동 1',
+      RCRIT_PBLANC_DE: '2026-12-21',
+      SPSPLY_RCEPT_BGNDE: '2026-12-31',
+      RCEPT_BGNDE: '2026-12-31',
+      RCEPT_ENDDE: '2027-01-06',
+      GNRL_RNK1_CRSPAREA_RCPTDE: '2027-01-04',
+      GNRL_RNK1_ETC_AREA_RCPTDE: '2027-01-05',
+      GNRL_RNK2_CRSPAREA_RCPTDE: '2027-01-06',
+    }),
+  )
+  assert.deepEqual(n.ranks, [
+    { rank: 1, area: 'local', period: { start: '2027-01-04', end: '2027-01-04' } },
+    { rank: 1, area: 'etc', period: { start: '2027-01-05', end: '2027-01-05' } },
+    { rank: 2, area: 'local', period: { start: '2027-01-06', end: '2027-01-06' } },
+  ])
 })
 
 test('빈 값·YYYYMMDD 날짜·공급지역명 없음도 처리', () => {

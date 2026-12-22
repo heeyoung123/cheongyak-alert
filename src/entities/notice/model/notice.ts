@@ -33,6 +33,13 @@ export interface Period {
   end: string
 }
 
+/** APT 일반공급 순위별 접수일. area: 해당지역 / 경기 / 기타지역 */
+export interface RankPeriod {
+  rank: 1 | 2
+  area: 'local' | 'gg' | 'etc'
+  period: Period
+}
+
 /** 화면에 내보내는 공고. 청약홈 응답 필드는 mapper 밖으로 나가지 않음 */
 export interface Notice {
   id: string // 주택관리번호-공고번호
@@ -45,6 +52,7 @@ export interface Notice {
   announcedOn: string // 모집공고일
   special: Period | null // 특별공급 접수
   general: Period | null // 일반공급(또는 청약) 접수
+  ranks: RankPeriod[] // APT 순위별 접수일 (없으면 빈 배열)
   winnersOn: string | null // 당첨자 발표일
   url: string
 }
