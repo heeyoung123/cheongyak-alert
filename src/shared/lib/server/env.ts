@@ -8,6 +8,8 @@ const schema = z.object({
   VAPID_PRIVATE_KEY: z.string().min(1),
   // web-push 가 요구하는 연락처. 개인 메일 대신 서비스 주소를 씀
   VAPID_SUBJECT: z.string().startsWith('https://'),
+  // Vercel Cron 이 Authorization: Bearer 로 보내는 값. 추측할 수 없게 길게
+  CRON_SECRET: z.string().min(32),
 })
 
 export type Env = z.infer<typeof schema>
