@@ -15,7 +15,7 @@ export {
   matchesFilter,
   stageOf,
 } from './model/notice.rules'
-export { noticeFilterQuery } from './model/notice.filter'
+export { KEYWORD_MAX_LENGTH, noticeFilterQuery } from './model/notice.filter'
 export { rankRows } from './model/notice.ranks'
 export { formatSize } from './model/notice.size'
 export { districtsOf } from './model/notice.district'
