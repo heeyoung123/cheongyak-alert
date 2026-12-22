@@ -21,5 +21,18 @@ model PushSubscription {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  deliveries PushDelivery[]
+
   @@map("push_subscription")
+}
+
+// 어느 공고를 어느 기기에 알렸는지. 발송 전에 먼저 넣어서, cron 이 두 번 돌아도 같은 공고를 다시 보내지 않음
+model PushDelivery {
+  subscriptionId String           @map("subscription_id") @db.Uuid
+  noticeId       String           @map("notice_id") // 주택관리번호-공고번호
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, noticeId])
+  @@map("push_delivery")
 }
