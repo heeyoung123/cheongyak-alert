@@ -44,12 +44,16 @@ export const remndrRow = z.object({
   ...common,
   SPSPLY_RCEPT_BGNDE: str,
   SPSPLY_RCEPT_ENDDE: str,
+  // 실제 응답은 접수일을 SUBSCRPT_RCEPT_* 로 보내고 GNRL_RCEPT_* 는 null (문서와 다름, 2026-12 확인)
+  SUBSCRPT_RCEPT_BGNDE: str,
+  SUBSCRPT_RCEPT_ENDDE: str,
   GNRL_RCEPT_BGNDE: str,
   GNRL_RCEPT_ENDDE: str,
 })
 
 export const pageOf = <T extends z.ZodType>(row: T) =>
-  z.object({ data: z.array(row), totalCount: z.number(), page: z.number(), perPage: z.number() })
+  // totalCount 는 조건 적용 전 전체 개수라 페이지 끝은 matchCount 로 판단
+  z.object({ data: z.array(row), matchCount: z.number(), page: z.number(), perPage: z.number() })
 
 export type AptRow = z.infer<typeof aptRow>
 export type UrbtyRow = z.infer<typeof urbtyRow>
