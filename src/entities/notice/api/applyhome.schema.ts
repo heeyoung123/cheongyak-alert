@@ -32,6 +32,19 @@ export const aptRow = z.object({
   SPSPLY_RCEPT_ENDDE: str,
   RCEPT_BGNDE: str,
   RCEPT_ENDDE: str,
+  // 순위별 접수일. 실제 응답 필드명(_RCPTDE/_ENDDE)은 문서(_RCEPT_PD)와 다름 (2026-12 확인)
+  GNRL_RNK1_CRSPAREA_RCPTDE: str,
+  GNRL_RNK1_CRSPAREA_ENDDE: str,
+  GNRL_RNK1_ETC_GG_RCPTDE: str,
+  GNRL_RNK1_ETC_GG_ENDDE: str,
+  GNRL_RNK1_ETC_AREA_RCPTDE: str,
+  GNRL_RNK1_ETC_AREA_ENDDE: str,
+  GNRL_RNK2_CRSPAREA_RCPTDE: str,
+  GNRL_RNK2_CRSPAREA_ENDDE: str,
+  GNRL_RNK2_ETC_GG_RCPTDE: str,
+  GNRL_RNK2_ETC_GG_ENDDE: str,
+  GNRL_RNK2_ETC_AREA_RCPTDE: str,
+  GNRL_RNK2_ETC_AREA_ENDDE: str,
 })
 
 export const urbtyRow = z.object({

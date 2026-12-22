@@ -1,6 +1,7 @@
 import { dday, diffDays, shortDate } from '@/shared/lib'
 import { Card } from '@/shared/ui/Card'
 import { NOTICE_KINDS, type Notice, type Period } from '../model/notice'
+import { rankRows } from '../model/notice.ranks'
 import { stageOf } from '../model/notice.rules'
 
 const range = (p: Period) =>
@@ -53,7 +54,11 @@ export const NoticeCard = ({
 
       <dl className="mt-4 space-y-2 text-[0.9375rem]">
         {n.special && <Row k="특별공급" v={range(n.special)} />}
-        {n.general && <Row k={n.kind === 'APT' ? '일반공급' : '청약 접수'} v={range(n.general)} />}
+        {n.ranks.length > 0
+          ? rankRows(n.ranks).map((r) => <Row key={r.label} k={r.label} v={range(r.period)} />)
+          : n.general && (
+              <Row k={n.kind === 'APT' ? '일반공급' : '청약 접수'} v={range(n.general)} />
+            )}
         {n.winnersOn && <Row k="당첨자 발표" v={shortDate(n.winnersOn)} />}
       </dl>
 

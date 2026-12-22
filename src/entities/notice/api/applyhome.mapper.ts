@@ -1,4 +1,4 @@
-import { REGIONS, type Notice, type Period, type Region } from '../model/notice.ts'
+import { REGIONS, type Notice, type Period, type RankPeriod, type Region } from '../model/notice.ts'
 import type { AptRow, RemndrRow, UrbtyRow } from './applyhome.schema.ts'
 
 const APPLYHOME = 'https://www.applyhome.co.kr'
@@ -51,16 +51,33 @@ const base = (r: Common) => {
 }
 
 // 스프레드는 base 가 만든 새 객체에만 씀. 행(row)은 그대로 내보내지 않음
+const aptRanks = (r: AptRow): RankPeriod[] =>
+  (
+    [
+      [1, 'local', r.GNRL_RNK1_CRSPAREA_RCPTDE, r.GNRL_RNK1_CRSPAREA_ENDDE],
+      [1, 'gg', r.GNRL_RNK1_ETC_GG_RCPTDE, r.GNRL_RNK1_ETC_GG_ENDDE],
+      [1, 'etc', r.GNRL_RNK1_ETC_AREA_RCPTDE, r.GNRL_RNK1_ETC_AREA_ENDDE],
+      [2, 'local', r.GNRL_RNK2_CRSPAREA_RCPTDE, r.GNRL_RNK2_CRSPAREA_ENDDE],
+      [2, 'gg', r.GNRL_RNK2_ETC_GG_RCPTDE, r.GNRL_RNK2_ETC_GG_ENDDE],
+      [2, 'etc', r.GNRL_RNK2_ETC_AREA_RCPTDE, r.GNRL_RNK2_ETC_AREA_ENDDE],
+    ] as const
+  ).flatMap(([rank, area, s, e]) => {
+    const p = period(s, e)
+    return p ? [{ rank, area, period: p }] : []
+  })
+
 export const fromApt = (r: AptRow): Notice => ({
   ...base(r),
   kind: 'APT',
   special: period(r.SPSPLY_RCEPT_BGNDE, r.SPSPLY_RCEPT_ENDDE),
   general: period(r.RCEPT_BGNDE, r.RCEPT_ENDDE),
+  ranks: aptRanks(r),
 })
 
 export const fromUrbty = (r: UrbtyRow): Notice => ({
   ...base(r),
   kind: 'URBTY',
+  ranks: [],
   special: null,
   general: period(r.SUBSCRPT_RCEPT_BGNDE, r.SUBSCRPT_RCEPT_ENDDE),
 })
@@ -68,6 +85,7 @@ export const fromUrbty = (r: UrbtyRow): Notice => ({
 export const fromRemndr = (r: RemndrRow): Notice => ({
   ...base(r),
   kind: 'REMNDR',
+  ranks: [],
   special: period(r.SPSPLY_RCEPT_BGNDE, r.SPSPLY_RCEPT_ENDDE),
   general:
     period(r.SUBSCRPT_RCEPT_BGNDE, r.SUBSCRPT_RCEPT_ENDDE) ??
