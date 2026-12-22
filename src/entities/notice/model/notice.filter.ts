@@ -5,6 +5,8 @@ const KIND_KEYS = Object.keys(NOTICE_KINDS) as [NoticeKind, ...NoticeKind[]]
 
 // 고른 시도의 칩을 다 골라도 넘지 않게 (경기·서울만 31곳). 화면은 개수를 막지 않음
 export const KEYWORDS_MAX = 100
+// 시·군·구 이름 하나의 길이. 직접 입력도 같은 값으로 거름
+export const KEYWORD_MAX_LENGTH = 20
 
 const list = <T extends z.ZodType<unknown, string>>(item: T, max: number) =>
   z
@@ -24,7 +26,7 @@ const list = <T extends z.ZodType<unknown, string>>(item: T, max: number) =>
 export const noticeFilterQuery = z.object({
   regions: list(z.enum(REGIONS), REGIONS.length),
   kinds: list(z.enum(KIND_KEYS), KIND_KEYS.length),
-  keywords: list(z.string().max(20), KEYWORDS_MAX),
+  keywords: list(z.string().max(KEYWORD_MAX_LENGTH), KEYWORDS_MAX),
 })
 
 export const toFilterQuery = (f: NoticeFilter): Record<string, string> => ({
@@ -37,5 +39,5 @@ export const toFilterQuery = (f: NoticeFilter): Record<string, string> => ({
 export const noticeFilterSchema = z.object({
   regions: z.array(z.enum(REGIONS)).max(REGIONS.length),
   kinds: z.array(z.enum(KIND_KEYS)).max(KIND_KEYS.length),
-  keywords: z.array(z.string().trim().min(1).max(20)).max(KEYWORDS_MAX),
+  keywords: z.array(z.string().trim().min(1).max(KEYWORD_MAX_LENGTH)).max(KEYWORDS_MAX),
 })

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
+  KEYWORD_MAX_LENGTH,
   NOTICE_KINDS,
   noticeQueries,
   REGIONS,
@@ -12,6 +13,7 @@ import {
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
 import { Label } from '@/shared/ui/Label'
+import { splitTyped } from '../model/typedKeywords'
 
 const toggle = <T,>(list: T[], item: T, on: boolean) =>
   on ? [...list, item] : list.filter((x) => x !== item)
@@ -37,23 +39,15 @@ export const FilterForm = ({
     ...keywords.filter((k) => !districts?.some((d) => d.name === k)),
   ]
 
+  // 너무 긴 단어는 넣지 않고 입력창에 남겨 안내함
+  const typedSplit = splitTyped(typed, keywords, KEYWORD_MAX_LENGTH)
   const addTyped = () => {
-    const added = typed
-      .split(/[,\s]+/)
-      .map((k) => k.trim())
-      .filter((k) => k && !keywords.includes(k))
-    setKeywords((prev) => [...prev, ...added])
-    setTyped('')
+    setKeywords((prev) => [...prev, ...typedSplit.added])
+    setTyped(typedSplit.rejected.join(' '))
   }
 
   // 입력창에 쓰다 만 것도 저장할 때 함께 넣음
-  const submit = () => {
-    const pending = typed
-      .split(/[,\s]+/)
-      .map((k) => k.trim())
-      .filter((k) => k && !keywords.includes(k))
-    onSave({ regions, kinds, keywords: [...keywords, ...pending] })
-  }
+  const submit = () => onSave({ regions, kinds, keywords: [...keywords, ...typedSplit.added] })
 
   return (
     <div>
@@ -112,6 +106,11 @@ export const FilterForm = ({
           추가
         </Button>
       </div>
+      {typedSplit.rejected.length > 0 && (
+        <p role="alert" className="mt-2 text-[0.8125rem] text-red">
+          시·군·구 이름은 {KEYWORD_MAX_LENGTH}자까지 넣을 수 있어요.
+        </p>
+      )}
       <p className="mt-2 text-[0.8125rem] text-muted">
         목록은 최근 60일 청약 공고가 있었던 곳이에요. 아무것도 안 고르면 지역 전체예요.
       </p>
