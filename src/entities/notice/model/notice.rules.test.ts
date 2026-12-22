@@ -37,6 +37,9 @@ test('필터: 빈 목록은 전체, 지역·종류·시군 키워드는 모두 �
   assert.ok(!matchesFilter(n, { regions: ['서울'], kinds: [], keywords: [] }))
   assert.ok(!matchesFilter(n, { regions: [], kinds: ['URBTY'], keywords: [] }))
   assert.ok(!matchesFilter(n, { regions: [], kinds: [], keywords: ['화성'] }))
+  // '화성시' 로 고른 조건이 '화성특례시' 주소도 잡음
+  const hs = make('hs', { address: '경기도 화성특례시 봉담읍 1' })
+  assert.ok(matchesFilter(hs, { regions: [], kinds: [], keywords: ['화성시'] }))
   assert.ok(
     !matchesFilter(make('b', { region: null }), { regions: ['경기'], kinds: [], keywords: [] }),
   )

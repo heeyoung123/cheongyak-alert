@@ -1,4 +1,5 @@
 import type { Notice, NoticeFilter, NoticeStage } from './notice.ts'
+import { normalizeAddress } from './notice.district.ts'
 
 const firstStart = (n: Notice) => n.special?.start ?? n.general?.start ?? null
 const lastEnd = (n: Notice) => n.general?.end ?? n.special?.end ?? null
@@ -14,7 +15,8 @@ export const stageOf = (n: Notice, today: string): NoticeStage => {
 export const matchesFilter = (n: Notice, f: NoticeFilter): boolean =>
   (f.regions.length === 0 || (n.region !== null && f.regions.includes(n.region))) &&
   (f.kinds.length === 0 || f.kinds.includes(n.kind)) &&
-  (f.keywords.length === 0 || f.keywords.some((k) => n.address.includes(k)))
+  (f.keywords.length === 0 ||
+    f.keywords.some((k) => normalizeAddress(n.address).includes(normalizeAddress(k))))
 
 /** 접수 중(마감 빠른 순) → 접수 예정(시작 빠른 순). 마감은 뺌. 같은 날짜는 id 순으로 고정 */
 export const activeSorted = (list: Notice[], today: string): Notice[] => {
