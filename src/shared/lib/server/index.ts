@@ -2,5 +2,5 @@
 export { db } from './db'
 export { env } from './env'
 export { AppError, errorResponse, throwError, type ErrorEntry } from './errors'
-export { log } from './log'
+export { errorFields, log } from './log'
 export { sendPush, type PushMessage, type PushTarget } from './push'
