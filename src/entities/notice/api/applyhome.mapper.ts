@@ -1,5 +1,6 @@
 import { REGIONS, type Notice, type Period, type RankPeriod, type Region } from '../model/notice.ts'
-import type { AptRow, RemndrRow, UrbtyRow } from './applyhome.schema.ts'
+import type { HouseType } from '../model/notice.size.ts'
+import type { AptRow, AptTypeRow, RemndrRow, UrbtyRow, UrbtyTypeRow } from './applyhome.schema.ts'
 
 const APPLYHOME = 'https://www.applyhome.co.kr'
 
@@ -46,6 +47,7 @@ const base = (r: Common) => {
     households: r.TOT_SUPLY_HSHLDCO,
     announcedOn: date(r.RCRIT_PBLANC_DE) ?? r.RCRIT_PBLANC_DE,
     winnersOn: date(r.PRZWNER_PRESNATN_DE),
+    size: null,
     url: r.PBLANC_URL ?? r.HMPG_ADRES ?? APPLYHOME,
   }
 }
@@ -90,4 +92,18 @@ export const fromRemndr = (r: RemndrRow): Notice => ({
   general:
     period(r.SUBSCRPT_RCEPT_BGNDE, r.SUBSCRPT_RCEPT_ENDDE) ??
     period(r.GNRL_RCEPT_BGNDE, r.GNRL_RCEPT_ENDDE),
+})
+
+const leadingNumber = (v: string) => {
+  const n = Number.parseFloat(v)
+  return Number.isFinite(n) ? n : null
+}
+
+export const typeFromApt = (r: AptTypeRow): HouseType => ({
+  area: leadingNumber(r.HOUSE_TY),
+  price: r.LTTOT_TOP_AMOUNT,
+})
+export const typeFromUrbty = (r: UrbtyTypeRow): HouseType => ({
+  area: r.EXCLUSE_AR,
+  price: r.SUPLY_AMOUNT,
 })

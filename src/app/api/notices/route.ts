@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { getRecentNotices, NoticeError } from '@/entities/notice/server'
+import { getRecentNotices, NoticeError, withSizes } from '@/entities/notice/server'
 import { activeSorted, LOOKBACK_DAYS, matchesFilter, noticeFilterQuery } from '@/entities/notice'
 import { addDays, todayKst } from '@/shared/lib/date'
 import { errorResponse, throwError } from '@/shared/lib/server'
@@ -11,12 +11,11 @@ export const GET = async (req: NextRequest) => {
     const filter = parsed.success ? parsed.data : throwError(NoticeError.INVALID_FILTER)
     const today = todayKst(new Date())
     const all = await getRecentNotices(addDays(today, -LOOKBACK_DAYS))
-    return Response.json({
-      items: activeSorted(
-        all.filter((n) => matchesFilter(n, filter)),
-        today,
-      ),
-    })
+    const active = activeSorted(
+      all.filter((n) => matchesFilter(n, filter)),
+      today,
+    )
+    return Response.json({ items: await withSizes(active) })
   } catch (e) {
     return errorResponse(e)
   }

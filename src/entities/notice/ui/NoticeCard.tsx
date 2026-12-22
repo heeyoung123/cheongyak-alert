@@ -2,6 +2,7 @@ import { dday, diffDays, shortDate } from '@/shared/lib'
 import { Card } from '@/shared/ui/Card'
 import { NOTICE_KINDS, type Notice, type Period } from '../model/notice'
 import { rankRows } from '../model/notice.ranks'
+import { formatSize } from '../model/notice.size'
 import { stageOf } from '../model/notice.rules'
 
 const range = (p: Period) =>
@@ -51,6 +52,7 @@ export const NoticeCard = ({
         {n.address}
         {n.households !== null && ` · ${n.households.toLocaleString()}세대`}
       </p>
+      {n.size && <p className="mt-1 text-[0.9375rem] font-semibold">{formatSize(n.size)}</p>}
 
       <dl className="mt-4 space-y-2 text-[0.9375rem]">
         {n.special && <Row k="특별공급" v={range(n.special)} />}

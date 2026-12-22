@@ -33,6 +33,13 @@ export interface Period {
   end: string
 }
 
+/** 주택형 요약. 면적은 전용㎡, 금액은 만원 */
+export interface NoticeSize {
+  minArea: number
+  maxArea: number
+  topPrice: number | null
+}
+
 /** APT 일반공급 순위별 접수일. area: 해당지역 / 경기 / 기타지역 */
 export interface RankPeriod {
   rank: 1 | 2
@@ -54,6 +61,7 @@ export interface Notice {
   general: Period | null // 일반공급(또는 청약) 접수
   ranks: RankPeriod[] // APT 순위별 접수일 (없으면 빈 배열)
   winnersOn: string | null // 당첨자 발표일
+  size: NoticeSize | null // 주택형 요약 (목록에 나갈 때만 채움)
   url: string
 }
 
