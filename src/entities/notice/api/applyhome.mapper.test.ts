@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fromApt, fromRemndr, fromUrbty } from './applyhome.mapper.ts'
-import { aptRow, pageOf, remndrRow, urbtyRow } from './applyhome.schema.ts'
+import { fromApt, fromRemndr, fromUrbty, typeFromApt, typeFromUrbty } from './applyhome.mapper.ts'
+import {
+  aptRow,
+  aptTypeRow,
+  pageOf,
+  remndrRow,
+  urbtyRow,
+  urbtyTypeRow,
+} from './applyhome.schema.ts'
 
 // 문서(data.go.kr 15098547) 필드로 만든 행
 const aptRaw = {
@@ -37,6 +44,7 @@ test('APT 행을 화면용 공고로 바꾸고, 쓰지 않는 필드는 내보�
     special: { start: '2026-12-29', end: '2026-12-29' },
     general: { start: '2026-12-30', end: '2026-12-31' },
     winnersOn: '2027-01-07',
+    size: null,
     ranks: [],
     url: 'https://example.com',
   })
@@ -136,5 +144,23 @@ test('무순위 실제 응답: 접수일은 SUBSCRPT_RCEPT_* 로 오고 GNRL_RCE
 test('페이지 응답 모양이 다르면 검증에서 막힘', () => {
   assert.throws(() =>
     pageOf(aptRow).parse({ data: [{ HOUSE_NM: 'x' }], matchCount: 1, page: 1, perPage: 1 }),
+  )
+})
+
+test('주택형 실제 응답: HOUSE_TY 앞 숫자가 전용면적, 금액은 만원 문자열', () => {
+  // 2026-12-22 운영 응답 행
+  assert.deepEqual(
+    typeFromApt(aptTypeRow.parse({ HOUSE_TY: '084.9903C', LTTOT_TOP_AMOUNT: '45700' })),
+    {
+      area: 84.9903,
+      price: 45700,
+    },
+  )
+  assert.deepEqual(
+    typeFromUrbty(urbtyTypeRow.parse({ EXCLUSE_AR: '35.8300', SUPLY_AMOUNT: '59520' })),
+    {
+      area: 35.83,
+      price: 59520,
+    },
   )
 })

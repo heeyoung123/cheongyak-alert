@@ -15,6 +15,7 @@ const make = (id: string, over: Partial<Notice> = {}): Notice => ({
   special: { start: '2026-12-29', end: '2026-12-29' },
   general: { start: '2026-12-30', end: '2026-12-31' },
   winnersOn: null,
+  size: null,
   ranks: [],
   url: 'https://www.applyhome.co.kr',
   ...over,

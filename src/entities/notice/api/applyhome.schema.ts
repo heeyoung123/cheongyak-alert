@@ -64,6 +64,15 @@ export const remndrRow = z.object({
   GNRL_RCEPT_ENDDE: str,
 })
 
+// 주택형 (공고 하나의 평형별 행). APT·무순위는 HOUSE_TY 앞 숫자가 전용면적('084.9903C'), 오피스텔은 EXCLUSE_AR
+const typeKey = { PBLANC_NO: z.coerce.string().nullish() }
+export const aptTypeRow = z.object({ ...typeKey, HOUSE_TY: z.string(), LTTOT_TOP_AMOUNT: num })
+export const urbtyTypeRow = z.object({ ...typeKey, EXCLUSE_AR: num, SUPLY_AMOUNT: num })
+export const typeListOf = <T extends z.ZodType>(row: T) => z.object({ data: z.array(row) })
+
+export type AptTypeRow = z.infer<typeof aptTypeRow>
+export type UrbtyTypeRow = z.infer<typeof urbtyTypeRow>
+
 export const pageOf = <T extends z.ZodType>(row: T) =>
   // totalCount 는 조건 적용 전 전체 개수라 페이지 끝은 matchCount 로 판단
   z.object({ data: z.array(row), matchCount: z.number(), page: z.number(), perPage: z.number() })
