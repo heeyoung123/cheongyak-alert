@@ -13,6 +13,7 @@ import {
 import { FavoriteButton, useFavoriteHydrated, useFavoriteStore } from '@/features/notice-favorite'
 import { FilterForm, useFilterHydrated, useFilterStore } from '@/features/notice-filter'
 import { PushCard } from '@/features/push-subscribe'
+import { apiErrorOf } from '@/shared/api'
 import { addDays, todayKst } from '@/shared/lib'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -46,7 +47,9 @@ const Section = ({ title, items, today }: { title: string; items: Notice[]; toda
 
 const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void }) => {
   const today = todayKst(new Date())
-  const { data, isPending, isError, refetch } = useQuery(noticeQueries.list(filter))
+  const { data, isPending, isError, error, refetch } = useQuery(noticeQueries.list(filter))
+  // 서버가 보낸 문장을 그대로 보여 줌. 조건이 거절된 경우(400)는 다시 시도해도 같아서 조건 수정으로 보냄
+  const failure = apiErrorOf(error)
   const favorites = useFavoriteStore((s) => s.ids)
   // 관심 공고는 맨 위에 따로 모으고 아래 묶음에서는 뺌
   const rest = data?.filter((n) => !favorites.includes(n.id)) ?? []
@@ -65,10 +68,18 @@ const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void })
       {isPending && <p className="px-2 py-10 text-center text-muted">공고를 찾고 있어요</p>}
       {isError && (
         <Card className="text-center">
-          <p className="text-[0.9375rem]">청약홈에서 공고를 가져오지 못했어요.</p>
-          <Button variant="secondary" className="mt-4" onClick={() => void refetch()}>
-            다시 시도
-          </Button>
+          <p className="text-[0.9375rem]">
+            {failure.message ?? '공고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'}
+          </p>
+          {failure.status === 400 ? (
+            <Button variant="secondary" className="mt-4" onClick={onEdit}>
+              조건 바꾸기
+            </Button>
+          ) : (
+            <Button variant="secondary" className="mt-4" onClick={() => void refetch()}>
+              다시 시도
+            </Button>
+          )}
         </Card>
       )}
       {data && data.length === 0 && (
