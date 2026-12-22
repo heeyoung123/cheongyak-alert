@@ -15,3 +15,12 @@ export const addDays = (s: string, n: number): string =>
   new Date((toDay(s) + n) * DAY_MS).toISOString().slice(0, 10)
 
 export const diffDays = (from: string, to: string): number => toDay(to) - toDay(from)
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+
+/** '2026-12-29' → '12월 29일 (화)' */
+export const shortDate = (s: string): string =>
+  `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일 (${WEEKDAYS[new Date(toDay(s) * DAY_MS).getUTCDay()]})`
+
+/** 남은 일수 → 'D-3' · '오늘' · '2일 지남' */
+export const dday = (d: number): string => (d === 0 ? '오늘' : d > 0 ? `D-${d}` : `${-d}일 지남`)
