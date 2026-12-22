@@ -7,3 +7,9 @@ export const log = {
   error: (event: string, fields: Fields = {}) =>
     console.error(JSON.stringify({ level: 'error', event, ...fields })),
 }
+
+/** 오류를 로그 필드로. 메시지에는 요청 값이 섞일 수 있어 이름과 코드(P2003 등)만 남김 */
+export const errorFields = (e: unknown): Fields => ({
+  name: e instanceof Error ? e.name : 'unknown',
+  code: e instanceof Object && 'code' in e && typeof e.code === 'string' ? e.code : null,
+})
