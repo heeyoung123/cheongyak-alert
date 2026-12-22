@@ -40,6 +40,19 @@ test('필터: 빈 목록은 전체, 지역·종류·시군 키워드는 모두 �
   // '화성시' 로 고른 조건이 '화성특례시' 주소도 잡음
   const hs = make('hs', { address: '경기도 화성특례시 봉담읍 1' })
   assert.ok(matchesFilter(hs, { regions: [], kinds: [], keywords: ['화성시'] }))
+  // 시·군·구는 주소 단어의 앞부분으로 비교: '서구'는 '달서구'를, '동구'는 '남동구'를 잡지 않음
+  const dalseo = make('ds', { region: '대구', address: '대구광역시 달서구 월성동 1' })
+  assert.ok(!matchesFilter(dalseo, { regions: ['대구'], kinds: [], keywords: ['서구'] }))
+  assert.ok(matchesFilter(dalseo, { regions: ['대구'], kinds: [], keywords: ['달서구'] }))
+  const namdong = make('nd', { region: '인천', address: '인천광역시 남동구 구월동 1' })
+  assert.ok(!matchesFilter(namdong, { regions: ['인천'], kinds: [], keywords: ['동구'] }))
+  assert.ok(
+    matchesFilter(make('dg', { region: '인천', address: '인천광역시 동구 송림동 1' }), {
+      regions: ['인천'],
+      kinds: [],
+      keywords: ['동구'],
+    }),
+  )
   assert.ok(
     !matchesFilter(make('b', { region: null }), { regions: ['경기'], kinds: [], keywords: [] }),
   )

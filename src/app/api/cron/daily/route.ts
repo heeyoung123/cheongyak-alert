@@ -6,8 +6,9 @@ import {
   reserveDeliveries,
 } from '@/entities/subscription/server'
 import { addDays, todayKst } from '@/shared/lib'
-import { errorResponse, log, sendPush } from '@/shared/lib/server'
+import { errorFields, errorResponse, log, sendPush } from '@/shared/lib/server'
 import { authorizedCron } from '../_lib/auth'
+import { perDevice } from '../_lib/perDevice'
 import { sendReminders } from '../_lib/reminders'
 
 // GET /api/cron/daily: Vercel Cron 이 매일 KST 08:00 에 부름. 새 공고 묶음 + 관심 공고 '오늘' 일정 알림.
@@ -19,10 +20,11 @@ export const GET = async (req: Request) => {
     const notices = await getRecentNotices(addDays(today, -LOOKBACK_DAYS))
     const candidates = digestCandidates(notices, today)
     const subscribers = await listSubscribers()
-    const counts = { subscribers: 0, sent: 0, skipped: 0, gone: 0, failed: 0 }
+    const counts = { subscribers: subscribers.length, sent: 0, skipped: 0, gone: 0, failed: 0 }
+    const removed = new Set<string>()
 
-    for (const { target, filter } of subscribers) {
-      counts.subscribers++
+    // 한 기기의 실패가 다른 기기 발송을 막지 않음
+    const failures = await perDevice(subscribers, async ({ target, filter }) => {
       const matched = candidates.filter((n) => matchesFilter(n, filter))
       const fresh = new Set(
         await reserveDeliveries(
@@ -33,15 +35,26 @@ export const GET = async (req: Request) => {
       const toSend = matched.filter((n) => fresh.has(n.id))
       if (toSend.length === 0) {
         counts.skipped++
-        continue
+        return
       }
-      // 한 기기의 실패가 다른 기기 발송을 막지 않음 (sendPush 는 던지지 않음)
       const result = await sendPush(target, digestMessage(toSend))
       counts[result]++
-      if (result === 'gone') await deleteSubscriptionById(target.id)
-    }
+      if (result === 'gone') {
+        await deleteSubscriptionById(target.id)
+        removed.add(target.id)
+      }
+    })
+    for (const f of failures)
+      log.error('cron.digest_failed', { subscriptionId: f.subscriptionId, ...errorFields(f.error) })
+    counts.failed += failures.length
 
-    const reminders = await sendReminders(subscribers, notices, today, 'morning')
+    // 위에서 지운 구독은 일정 알림에서 뺌 (지운 구독으로 기록을 넣으면 외래 키 오류)
+    const reminders = await sendReminders(
+      subscribers.filter((s) => !removed.has(s.target.id)),
+      notices,
+      today,
+      'morning',
+    )
     log.info('cron.daily', { today, candidates: candidates.length, ...counts })
     log.info('cron.reminders', { slot: 'morning', date: today, ...reminders })
     return Response.json({ today, candidates: candidates.length, ...counts, reminders })
