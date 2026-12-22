@@ -1,2 +1,2 @@
 export { cn } from './cn'
-export { addDays, diffDays, todayKst } from './date'
+export { addDays, dday, diffDays, shortDate, todayKst } from './date'
