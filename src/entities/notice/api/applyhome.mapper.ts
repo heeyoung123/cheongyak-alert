@@ -27,10 +27,15 @@ const ADDRESS_PREFIX: Record<string, Region> = {
   경상북도: '경북',
   경상남도: '경남',
 }
+// 광주·전남 통합으로 주소가 '전남광주통합특별시'로 오는 공고(2026-12 운영 응답): 옛 광주광역시 자치구면 광주, 그 밖은 전남
+const MERGED_GWANGJU = '전남광주통합특별시'
+const GWANGJU_GU = ['동구', '서구', '남구', '북구', '광산구']
+
 const regionOf = (name: string | null, address: string): Region | null => {
   const found = REGIONS.find((r) => r === name)
   if (found) return found
-  const head = address.split(' ')[0] ?? ''
+  const [head = '', second = ''] = address.split(' ')
+  if (head === MERGED_GWANGJU) return GWANGJU_GU.includes(second) ? '광주' : '전남'
   return ADDRESS_PREFIX[head] ?? REGIONS.find((r) => head.startsWith(r)) ?? null
 }
 
