@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 알림 받을 기기 하나 = 한 줄. 브라우저가 만든 push endpoint로 구분하고, 이름·연락처는 두지 않음
+model PushSubscription {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  // 조건 (비면 전체). 값은 entities/notice 의 지역·종류 코드
+  regions   String[]
+  kinds     String[]
+  keywords  String[]
+  // 관심 공고 id (주택관리번호-공고번호). 접수 전날·당일 알림 대상
+  favorites String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  deliveries PushDelivery[]
+  reminders  PushReminder[]
+
+  @@map("push_subscription")
+}
+
+// 어느 공고를 어느 기기에 알렸는지. 발송 전에 먼저 넣어서, cron 이 두 번 돌아도 같은 공고를 다시 보내지 않음
+model PushDelivery {
+  subscriptionId String           @map("subscription_id") @db.Uuid
+  noticeId       String           @map("notice_id") // 주택관리번호-공고번호
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, noticeId])
+  @@map("push_delivery")
+}
+
+// 관심 공고 일정 알림을 보낸 기록. (구독, 공고, 날짜, 시간대) 마다 한 번만
+model PushReminder {
+  subscriptionId String           @map("subscription_id") @db.Uuid
+  noticeId       String           @map("notice_id")
+  onDate         String           @map("on_date") // 일정 날짜 YYYY-MM-DD (KST)
+  slot           String // evening: 전날 18시, morning: 당일 8시
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, noticeId, onDate, slot])
+  @@map("push_reminder")
+}
