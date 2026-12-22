@@ -10,6 +10,7 @@ import {
   type Notice,
   type NoticeFilter,
 } from '@/entities/notice'
+import { FavoriteButton, useFavoriteHydrated, useFavoriteStore } from '@/features/notice-favorite'
 import { FilterForm, useFilterHydrated, useFilterStore } from '@/features/notice-filter'
 import { PushCard } from '@/features/push-subscribe'
 import { addDays, todayKst } from '@/shared/lib'
@@ -37,6 +38,7 @@ const Section = ({ title, items, today }: { title: string; items: Notice[]; toda
           notice={n}
           today={today}
           isNew={n.announcedOn >= addDays(today, -(NEW_DAYS - 1))}
+          action={<FavoriteButton id={n.id} name={n.name} />}
         />
       ))}
     </section>
@@ -45,6 +47,9 @@ const Section = ({ title, items, today }: { title: string; items: Notice[]; toda
 const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void }) => {
   const today = todayKst(new Date())
   const { data, isPending, isError, refetch } = useQuery(noticeQueries.list(filter))
+  const favorites = useFavoriteStore((s) => s.ids)
+  // 관심 공고는 맨 위에 따로 모으고 아래 묶음에서는 뺌
+  const rest = data?.filter((n) => !favorites.includes(n.id)) ?? []
 
   return (
     <>
@@ -55,7 +60,7 @@ const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void })
         </Button>
       </Card>
 
-      <PushCard filter={filter} />
+      <PushCard filter={filter} favorites={favorites} />
 
       {isPending && <p className="px-2 py-10 text-center text-muted">공고를 찾고 있어요</p>}
       {isError && (
@@ -75,13 +80,18 @@ const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void })
       {data && (
         <>
           <Section
+            title="관심 공고"
+            items={data.filter((n) => favorites.includes(n.id))}
+            today={today}
+          />
+          <Section
             title="접수 중"
-            items={data.filter((n) => stageOf(n, today) === 'open')}
+            items={rest.filter((n) => stageOf(n, today) === 'open')}
             today={today}
           />
           <Section
             title="접수 예정"
-            items={data.filter((n) => stageOf(n, today) === 'upcoming')}
+            items={rest.filter((n) => stageOf(n, today) === 'upcoming')}
             today={today}
           />
         </>
@@ -91,7 +101,9 @@ const Board = ({ filter, onEdit }: { filter: NoticeFilter; onEdit: () => void })
 }
 
 export const NoticeBoard = () => {
-  const hydrated = useFilterHydrated()
+  const filterHydrated = useFilterHydrated()
+  const favoriteHydrated = useFavoriteHydrated()
+  const hydrated = filterHydrated && favoriteHydrated
   const { filter, configured, save } = useFilterStore()
   const [editing, setEditing] = useState(false)
 

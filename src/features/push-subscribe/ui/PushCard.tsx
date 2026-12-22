@@ -4,18 +4,18 @@ import { useEffect, useRef, useState } from 'react'
 import type { NoticeFilter } from '@/entities/notice'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
-import { useDisablePush, useEnablePush, useSyncPushFilter } from '../api/push-subscribe.mutations'
+import { useDisablePush, useEnablePush, useSyncPushPrefs } from '../api/push-subscribe.mutations'
 import { currentSubscription, pushSupport, type PushSupport } from '../lib/browserPush'
 
 type Status = 'loading' | 'off' | 'on' | 'denied'
 
-/** 매일 아침 새 공고 알림 켜기/끄기. 조건이 바뀌면 켜 둔 구독의 조건도 함께 바꿈 */
-export const PushCard = ({ filter }: { filter: NoticeFilter }) => {
+/** 매일 아침 새 공고 알림 켜기/끄기. 조건·관심 공고가 바뀌면 켜 둔 구독에도 함께 저장 */
+export const PushCard = ({ filter, favorites }: { filter: NoticeFilter; favorites: string[] }) => {
   const [support, setSupport] = useState<PushSupport | null>(null)
   const [status, setStatus] = useState<Status>('loading')
   const enable = useEnablePush()
   const disable = useDisablePush()
-  const sync = useSyncPushFilter()
+  const sync = useSyncPushPrefs()
 
   useEffect(() => {
     const s = pushSupport()
@@ -27,12 +27,13 @@ export const PushCard = ({ filter }: { filter: NoticeFilter }) => {
     )
   }, [])
 
-  // 첫 렌더는 건너뛰고, 켜진 상태에서 조건이 바뀔 때만 서버에 다시 저장
-  const firstFilter = useRef(filter)
-  const { mutate: syncFilter } = sync
+  // 첫 렌더는 건너뛰고, 켜진 상태에서 조건이나 관심 공고가 바뀔 때만 서버에 다시 저장
+  const first = useRef({ filter, favorites })
+  const { mutate: syncPrefs } = sync
   useEffect(() => {
-    if (status === 'on' && filter !== firstFilter.current) syncFilter(filter)
-  }, [filter, status, syncFilter])
+    const changed = filter !== first.current.filter || favorites !== first.current.favorites
+    if (status === 'on' && changed) syncPrefs({ filter, favorites })
+  }, [filter, favorites, status, syncPrefs])
 
   if (support === null) return null
 
@@ -66,7 +67,7 @@ export const PushCard = ({ filter }: { filter: NoticeFilter }) => {
           {status === 'denied'
             ? '브라우저 설정에서 이 사이트 알림을 허용해 주세요.'
             : status === 'on'
-              ? '조건에 맞는 새 공고가 올라오면 알려 드려요.'
+              ? '새 공고와 관심 공고 접수일을 알려 드려요.'
               : '앱을 안 열어도 새 공고를 알려 드려요.'}
         </p>
         {(enable.isError || disable.isError) && (
@@ -89,9 +90,12 @@ export const PushCard = ({ filter }: { filter: NoticeFilter }) => {
           className="shrink-0"
           disabled={busy || status === 'loading' || status === 'denied'}
           onClick={() =>
-            enable.mutate(filter, {
-              onSuccess: (r) => setStatus(r === 'enabled' ? 'on' : 'denied'),
-            })
+            enable.mutate(
+              { filter, favorites },
+              {
+                onSuccess: (r) => setStatus(r === 'enabled' ? 'on' : 'denied'),
+              },
+            )
           }
         >
           켜기

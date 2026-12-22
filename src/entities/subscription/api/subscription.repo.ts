@@ -12,6 +12,7 @@ const targetSelect = {
   regions: true,
   kinds: true,
   keywords: true,
+  favorites: true,
 } satisfies Prisma.PushSubscriptionSelect
 
 type TargetRow = Prisma.PushSubscriptionGetPayload<{ select: typeof targetSelect }>
@@ -19,12 +20,14 @@ type TargetRow = Prisma.PushSubscriptionGetPayload<{ select: typeof targetSelect
 export interface Subscriber {
   target: PushTarget
   filter: NoticeFilter
+  favorites: string[]
 }
 
 // DB 의 문자열 배열을 같은 스키마로 다시 검증해 코드 타입으로 좁힘 (캐스팅 없이)
 const toSubscriber = (r: TargetRow): Subscriber => ({
   target: { id: r.id, endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth },
   filter: noticeFilterSchema.parse({ regions: r.regions, kinds: r.kinds, keywords: r.keywords }),
+  favorites: r.favorites,
 })
 
 /**
@@ -34,12 +37,13 @@ const toSubscriber = (r: TargetRow): Subscriber => ({
 export const saveSubscription = async ({
   subscription: s,
   filter,
+  favorites,
 }: SubscribeBody): Promise<Subscriber & { created: boolean }> => {
   const existed = await db().pushSubscription.findUnique({
     where: { endpoint: s.endpoint },
     select: { id: true },
   })
-  const data = { p256dh: s.keys.p256dh, auth: s.keys.auth, ...filter }
+  const data = { p256dh: s.keys.p256dh, auth: s.keys.auth, ...filter, favorites }
   const row = await db().pushSubscription.upsert({
     where: { endpoint: s.endpoint },
     create: { endpoint: s.endpoint, ...data },
@@ -77,6 +81,23 @@ export const reserveDeliveries = async (
     : (
         await db().pushDelivery.createManyAndReturn({
           data: noticeIds.map((noticeId) => ({ subscriptionId, noticeId })),
+          skipDuplicates: true,
+          select: { noticeId: true },
+        })
+      ).map((r) => r.noticeId)
+
+/** 관심 공고 일정 알림도 보내기 전에 먼저 기록. 새로 들어간 공고 id 만 돌려줌 */
+export const reserveReminders = async (
+  subscriptionId: string,
+  noticeIds: string[],
+  onDate: string,
+  slot: 'evening' | 'morning',
+): Promise<string[]> =>
+  noticeIds.length === 0
+    ? []
+    : (
+        await db().pushReminder.createManyAndReturn({
+          data: noticeIds.map((noticeId) => ({ subscriptionId, noticeId, onDate, slot })),
           skipDuplicates: true,
           select: { noticeId: true },
         })

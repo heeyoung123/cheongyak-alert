@@ -4,6 +4,7 @@ export {
   deleteSubscriptionById,
   listSubscribers,
   reserveDeliveries,
+  reserveReminders,
   saveSubscription,
   type Subscriber,
 } from './api/subscription.repo'

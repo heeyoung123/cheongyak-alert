@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { dday, diffDays, shortDate } from '@/shared/lib'
 import { Card } from '@/shared/ui/Card'
 import { NOTICE_KINDS, type Notice, type Period } from '../model/notice'
@@ -19,10 +20,12 @@ export const NoticeCard = ({
   notice: n,
   today,
   isNew,
+  action,
 }: {
   notice: Notice
   today: string
   isNew: boolean
+  action?: ReactNode // 관심 버튼처럼 카드 밖(features)에서 넣는 동작
 }) => {
   const stage = stageOf(n, today)
   const target =
@@ -47,7 +50,10 @@ export const NoticeCard = ({
           {badge}
         </span>
       </div>
-      <h3 className="mt-1 text-[1.1875rem] font-bold leading-snug">{n.name}</h3>
+      <div className="mt-1 flex items-start justify-between gap-3">
+        <h3 className="text-[1.1875rem] font-bold leading-snug">{n.name}</h3>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
       <p className="mt-1 text-sm text-sub">
         {n.address}
         {n.households !== null && ` · ${n.households.toLocaleString()}세대`}
