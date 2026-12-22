@@ -1,3 +1,4 @@
+export { noticeQueries } from './api/notice.queries'
 export { NOTICE_KINDS, REGIONS } from './model/notice'
 export type { Notice, NoticeFilter, NoticeKind, NoticeStage, Region } from './model/notice'
 export {
@@ -7,3 +8,4 @@ export {
   matchesFilter,
   stageOf,
 } from './model/notice.rules'
+export { noticeFilterQuery } from './model/notice.filter'
