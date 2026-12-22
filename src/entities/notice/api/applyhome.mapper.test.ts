@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { fromApt, fromRemndr, fromUrbty } from './applyhome.mapper.ts'
+import { aptRow, pageOf, remndrRow, urbtyRow } from './applyhome.schema.ts'
+
+// 문서(data.go.kr 15098547) 필드로 만든 행
+const aptRaw = {
+  HOUSE_MANAGE_NO: 2026000123,
+  PBLANC_NO: 2026000123,
+  HOUSE_NM: '수원 OO 아파트',
+  HOUSE_SECD_NM: 'APT',
+  HOUSE_DTL_SECD_NM: '민영',
+  SUBSCRPT_AREA_CODE_NM: '경기',
+  HSSPLY_ADRES: '경기도 수원시 장안구 OO동 1',
+  TOT_SUPLY_HSHLDCO: '512',
+  RCRIT_PBLANC_DE: '2026-12-18',
+  SPSPLY_RCEPT_BGNDE: '2026-12-29',
+  SPSPLY_RCEPT_ENDDE: '2026-12-29',
+  RCEPT_BGNDE: '2026-12-30',
+  RCEPT_ENDDE: '2026-12-31',
+  PRZWNER_PRESNATN_DE: '2027-01-07',
+  HMPG_ADRES: 'https://example.com',
+  CNSTRCT_ENTRPS_NM: '쓰지 않는 필드',
+}
+
+test('APT 행을 화면용 공고로 바꾸고, 쓰지 않는 필드는 내보내지 않음', () => {
+  const n = fromApt(aptRow.parse(aptRaw))
+  assert.deepEqual(n, {
+    id: '2026000123-2026000123',
+    kind: 'APT',
+    name: '수원 OO 아파트',
+    detailType: '민영',
+    region: '경기',
+    address: '경기도 수원시 장안구 OO동 1',
+    households: 512,
+    announcedOn: '2026-12-18',
+    special: { start: '2026-12-29', end: '2026-12-29' },
+    general: { start: '2026-12-30', end: '2026-12-31' },
+    winnersOn: '2027-01-07',
+    url: 'https://example.com',
+  })
+})
+
+test('빈 값·YYYYMMDD 날짜·공급지역명 없음도 처리', () => {
+  const n = fromUrbty(
+    urbtyRow.parse({
+      HOUSE_MANAGE_NO: '1',
+      PBLANC_NO: '2',
+      HOUSE_NM: '오피스텔',
+      HOUSE_SECD_NM: '오피스텔',
+      HSSPLY_ADRES: '충청북도 청주시 1',
+      RCRIT_PBLANC_DE: '2026-12-20',
+      SUBSCRPT_RCEPT_BGNDE: '20261228',
+      SUBSCRPT_RCEPT_ENDDE: '',
+      TOT_SUPLY_HSHLDCO: null,
+    }),
+  )
+  assert.equal(n.region, '충북')
+  assert.deepEqual(n.general, { start: '2026-12-28', end: '2026-12-28' })
+  assert.equal(n.households, null)
+  assert.equal(n.url, 'https://www.applyhome.co.kr')
+})
+
+test('무순위는 일반 접수 필드를 씀', () => {
+  const n = fromRemndr(
+    remndrRow.parse({
+      HOUSE_MANAGE_NO: '9',
+      PBLANC_NO: '9',
+      HOUSE_NM: '잔여세대',
+      HSSPLY_ADRES: '서울특별시 강남구 1',
+      RCRIT_PBLANC_DE: '2026-12-21',
+      GNRL_RCEPT_BGNDE: '2026-12-24',
+      GNRL_RCEPT_ENDDE: '2026-12-24',
+    }),
+  )
+  assert.equal(n.region, '서울')
+  assert.equal(n.kind, 'REMNDR')
+  assert.equal(n.special, null)
+})
+
+test('페이지 응답 모양이 다르면 검증에서 막힘', () => {
+  assert.throws(() =>
+    pageOf(aptRow).parse({ data: [{ HOUSE_NM: 'x' }], totalCount: 1, page: 1, perPage: 1 }),
+  )
+})

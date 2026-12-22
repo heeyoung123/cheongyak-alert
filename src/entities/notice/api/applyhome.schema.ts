@@ -1,0 +1,56 @@
+import { z } from 'zod'
+
+// 문서(data.go.kr 15098547)에 있는 필드 중 쓰는 것만. 나머지는 버림. 값이 비어 오는 필드는 nullish
+const str = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((v) => v || null)
+const num = z.coerce
+  .number()
+  .nullish()
+  .transform((v) => (v == null || Number.isNaN(v) ? null : v))
+
+const common = {
+  HOUSE_MANAGE_NO: z.coerce.string(),
+  PBLANC_NO: z.coerce.string(),
+  HOUSE_NM: z.string(),
+  HOUSE_SECD_NM: str,
+  HOUSE_DTL_SECD_NM: str,
+  SUBSCRPT_AREA_CODE_NM: str,
+  HSSPLY_ADRES: str,
+  TOT_SUPLY_HSHLDCO: num,
+  RCRIT_PBLANC_DE: z.string(),
+  PRZWNER_PRESNATN_DE: str,
+  HMPG_ADRES: str,
+  PBLANC_URL: str, // 문서에는 없지만 실제 응답에 오면 공고 상세 링크로 씀
+}
+
+export const aptRow = z.object({
+  ...common,
+  SPSPLY_RCEPT_BGNDE: str,
+  SPSPLY_RCEPT_ENDDE: str,
+  RCEPT_BGNDE: str,
+  RCEPT_ENDDE: str,
+})
+
+export const urbtyRow = z.object({
+  ...common,
+  SUBSCRPT_RCEPT_BGNDE: str,
+  SUBSCRPT_RCEPT_ENDDE: str,
+})
+
+export const remndrRow = z.object({
+  ...common,
+  SPSPLY_RCEPT_BGNDE: str,
+  SPSPLY_RCEPT_ENDDE: str,
+  GNRL_RCEPT_BGNDE: str,
+  GNRL_RCEPT_ENDDE: str,
+})
+
+export const pageOf = <T extends z.ZodType>(row: T) =>
+  z.object({ data: z.array(row), totalCount: z.number(), page: z.number(), perPage: z.number() })
+
+export type AptRow = z.infer<typeof aptRow>
+export type UrbtyRow = z.infer<typeof urbtyRow>
+export type RemndrRow = z.infer<typeof remndrRow>
