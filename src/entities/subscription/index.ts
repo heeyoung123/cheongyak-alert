@@ -1,1 +1,1 @@
-export type { SubscribeBody } from './model/subscription'
+export type { SubscribeBody, SubscribeInput } from './model/subscription'

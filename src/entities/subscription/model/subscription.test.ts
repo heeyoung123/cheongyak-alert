@@ -25,3 +25,9 @@ test('구독 본문: https endpoint와 공고 조건 코드만 받음', () => {
     !subscribeBody.safeParse({ ...valid, filter: { ...valid.filter, keywords: [''] } }).success,
   )
 })
+
+test('관심 공고 id 는 주택관리번호-공고번호 모양만, 없으면 빈 배열', () => {
+  assert.deepEqual(subscribeBody.parse(valid).favorites, [])
+  assert.ok(subscribeBody.safeParse({ ...valid, favorites: ['2026000123-2026000123'] }).success)
+  assert.ok(!subscribeBody.safeParse({ ...valid, favorites: ['<script>'] }).success)
+})
