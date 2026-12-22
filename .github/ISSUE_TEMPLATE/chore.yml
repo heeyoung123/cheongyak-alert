@@ -1,0 +1,11 @@
+name: 'Chore'
+description: 빌드·설정·의존성·문서
+title: 'chore(): '
+labels: ['chore']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 작업 내용
+    validations:
+      required: true

@@ -1,0 +1,27 @@
+name: 'Bug Fix'
+description: 버그 수정
+title: 'fix(): '
+labels: ['fix']
+body:
+  - type: textarea
+    id: bug
+    attributes:
+      label: 버그 설명
+      placeholder: 무엇이 어떻게 잘못 보이거나 동작하는지
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. 
+        2. 
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+    validations:
+      required: false

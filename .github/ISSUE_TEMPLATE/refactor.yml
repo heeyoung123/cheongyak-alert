@@ -1,0 +1,20 @@
+name: 'Refactor'
+description: 동작 변화 없는 코드 개선
+title: 'refactor(): '
+labels: ['refactor']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 리팩토링 내용
+      placeholder: 무엇이 왜 불편한지, 어떻게 바꿀지
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 세부 작업
+      placeholder: |
+        - [ ] 
+    validations:
+      required: false
