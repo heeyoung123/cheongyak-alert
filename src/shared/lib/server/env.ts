@@ -3,6 +3,11 @@ import { z } from 'zod'
 // 모든 환경 변수는 여기에만 선언. 비밀값에는 기본값을 두지 않음
 const schema = z.object({
   DATA_GO_KR_KEY: z.string().min(1),
+  DATABASE_URL: z.string().startsWith('postgres'),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1),
+  VAPID_PRIVATE_KEY: z.string().min(1),
+  // web-push 가 요구하는 연락처. 개인 메일 대신 서비스 주소를 씀
+  VAPID_SUBJECT: z.string().startsWith('https://'),
 })
 
 export type Env = z.infer<typeof schema>
