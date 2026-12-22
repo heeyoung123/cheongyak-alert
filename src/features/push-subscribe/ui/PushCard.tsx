@@ -17,19 +17,23 @@ export const PushCard = ({ filter, favorites }: { filter: NoticeFilter; favorite
   const disable = useDisablePush()
   const sync = useSyncPushPrefs()
 
+  const first = useRef({ filter, favorites })
+  const { mutate: syncPrefs } = sync
+
   useEffect(() => {
     const s = pushSupport()
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 기능은 마운트 뒤에만 알 수 있음
     setSupport(s)
     if (s !== 'supported') return
-    void currentSubscription().then((sub) =>
-      setStatus(sub ? 'on' : Notification.permission === 'denied' ? 'denied' : 'off'),
-    )
-  }, [])
+    void currentSubscription().then((sub) => {
+      setStatus(sub ? 'on' : Notification.permission === 'denied' ? 'denied' : 'off')
+      // 브라우저 구독이 있으면 열 때마다 서버에 한 번 다시 저장 (같은 기기면 덮어씀).
+      // 켜기 중 서버 저장이 실패했거나 서버에서 구독이 지워졌어도 여기서 복구됨
+      if (sub) syncPrefs(first.current)
+    })
+  }, [syncPrefs])
 
   // 첫 렌더는 건너뛰고, 켜진 상태에서 조건이나 관심 공고가 바뀔 때만 서버에 다시 저장
-  const first = useRef({ filter, favorites })
-  const { mutate: syncPrefs } = sync
   useEffect(() => {
     const changed = filter !== first.current.filter || favorites !== first.current.favorites
     if (status === 'on' && changed) syncPrefs({ filter, favorites })
@@ -73,6 +77,11 @@ export const PushCard = ({ filter, favorites }: { filter: NoticeFilter; favorite
         {(enable.isError || disable.isError) && (
           <p role="alert" className="mt-1 text-sm text-red">
             잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+        {sync.isError && (
+          <p role="alert" className="mt-1 text-sm text-red">
+            알림 설정을 저장하지 못했어요. 앱을 다시 열면 다시 저장해요.
           </p>
         )}
       </div>
